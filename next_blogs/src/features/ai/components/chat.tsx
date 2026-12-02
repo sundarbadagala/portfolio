@@ -457,11 +457,10 @@ export default function ChatPage() {
                             onClick={() => {
                               if (!isEditing) handleSelectSession(session.sessionId);
                             }}
-                            className={`group relative flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer text-xs transition-all ${
-                              isActive
+                            className={`group relative flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer text-xs transition-all ${isActive
                                 ? "bg-black/10 dark:bg-white/15 font-medium opacity-100 shadow-sm"
                                 : "opacity-75 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/5"
-                            }`}
+                              }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0 flex-1 pr-2">
                               <MessageSquare className="h-4 w-4 shrink-0 opacity-60" />
@@ -525,9 +524,8 @@ export default function ChatPage() {
                                 </>
                               ) : (
                                 <div
-                                  className={`flex items-center gap-1 ${
-                                    isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-                                  } transition-opacity`}
+                                  className={`flex items-center gap-1 ${isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                                    } transition-opacity`}
                                 >
                                   <button
                                     onClick={(e) => handleStartRename(session, e)}

@@ -7,8 +7,6 @@ import {
   FaCode,
   FaGamepad,
   FaRobot,
-  FaFilePdf,
-  FaClipboardList,
   FaBars,
   FaTimes,
   FaChevronDown,
@@ -70,26 +68,6 @@ export const NAV_ROUTES: NavItem[] = [
     path: "/ai",
     isPublic: true,
     icon: <FaRobot size={20} />,
-    children: [
-      {
-        name: "GenAI",
-        path: "/ai/chat",
-        isPublic: true,
-        icon: <FaRobot size={18} />,
-      },
-      {
-        name: "RagPdf",
-        path: "/ai/rag",
-        isPublic: true,
-        icon: <FaFilePdf size={18} />,
-      },
-      {
-        name: "Skill Tests",
-        path: "/ai/test",
-        isPublic: true,
-        icon: <FaClipboardList size={18} />,
-      },
-    ],
   },
 ];
 
@@ -97,7 +75,7 @@ function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const [mobileExpanded, setMobileExpanded] = useState<Record<string, boolean>>({ AI: true });
+  const [mobileExpanded, setMobileExpanded] = useState<Record<string, boolean>>({});
 
   // Close drawer and dropdowns on path change
   useEffect(() => {
