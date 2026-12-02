@@ -4,7 +4,7 @@ const { GenerateTestDto } = require("../dto/test.dto");
 const { model } = require("../utils/llm");
 const { ChatPromptTemplate } = require("@langchain/core/prompts");
 const { JsonOutputParser } = require("@langchain/core/output_parsers");
-const { setTest, getTest, deleteTest: removeTestFromRedis } = require("../utils/redis");
+const { setRedis, getRedis, deleteRedis } = require("../utils/redis");
 
 /**
  * Standard list of available subjects with descriptions and categories
@@ -333,13 +333,13 @@ async function generateTest(req, res, next) {
 
     // Cache original test with true answer keys in Redis
     try {
-      await setTest(testId, {
+      await setRedis(`test:${testId}`, {
         test_id: testId,
         subject,
         level,
         number_of_questions: processedQuestions.length,
         questions: processedQuestions
-      });
+      }, 7200);
     } catch (redisErr) {
       console.warn("Failed to cache test in Redis:", redisErr.message);
     }
@@ -470,7 +470,7 @@ async function deleteTest(req, res, next) {
 
     // Also clear from Redis if present
     if (id.startsWith("TEST_")) {
-      await removeTestFromRedis(id);
+      await deleteRedis(`test:${id}`);
     }
 
     return res.sendSuccess(null, "Test deleted successfully");
@@ -515,7 +515,7 @@ async function submitTest(req, res, next) {
     }
 
     // Retrieve original test data from Redis
-    let cachedTest = await getTest(testId);
+    let cachedTest = await getRedis(`test:${testId}`);
 
     // Fallback to MongoDB if Redis TTL expired or server restarted
     if (!cachedTest) {
@@ -605,7 +605,7 @@ async function submitTest(req, res, next) {
     const percentage = totalMarks > 0 ? Math.round((score / totalMarks) * 100) : 0;
 
     // Clear test data from Redis
-    await removeTestFromRedis(testId);
+    await deleteRedis(`test:${testId}`);
 
     return res.sendSuccess(
       {
