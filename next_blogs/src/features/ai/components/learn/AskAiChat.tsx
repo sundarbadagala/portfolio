@@ -118,7 +118,7 @@ export default function AskAiChat({ lessonId, lessonTitle }: AskAiChatProps) {
                 className={`rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed min-w-0 break-words text-left ${
                   msg.role === "user"
                     ? "ml-auto max-w-[85%] bg-indigo-600 text-white rounded-br-sm"
-                    : "mr-auto w-full max-w-full bg-[var(--foreground)]/[0.05] border border-[#5c5d5e] rounded-bl-sm prose prose-sm dark:prose-invert overflow-hidden [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_code]:break-words [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto"
+                    : "mr-auto w-full max-w-full bg-[var(--foreground)]/[0.05] border border-[#5c5d5e] rounded-bl-sm prose prose-sm dark:prose-invert prose-code:before:content-none prose-code:after:content-none overflow-hidden [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_code]:break-words [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto"
                 }`}
               >
                 {msg.role === "user" ? (

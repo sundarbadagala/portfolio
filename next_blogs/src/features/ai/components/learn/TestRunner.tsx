@@ -224,8 +224,9 @@ export default function TestRunner({ lessonId, triggerCount }: TestRunnerProps) 
               cardClass = "border-[#5c5d5e] opacity-60";
             }
           } else if (isSelected) {
-            cardClass = "border-emerald-500 bg-emerald-500/10";
-            badgeClass = "bg-emerald-500 text-white";
+            cardClass =
+              "border-orange-500 bg-orange-500/15 text-orange-800 dark:text-orange-100";
+            badgeClass = "bg-orange-500/30 text-orange-900 dark:text-orange-100";
           }
 
           return (
@@ -262,7 +263,7 @@ export default function TestRunner({ lessonId, triggerCount }: TestRunnerProps) 
             type="button"
             disabled={!selectedOptionId || submitting}
             onClick={handleSubmitAnswer}
-            className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold disabled:opacity-40 transition flex items-center justify-center gap-2"
+            className="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold disabled:opacity-40 transition flex items-center justify-center gap-2"
           >
             {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
             <span>Submit</span>
@@ -271,7 +272,11 @@ export default function TestRunner({ lessonId, triggerCount }: TestRunnerProps) 
           <button
             type="button"
             onClick={handleNext}
-            className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold transition"
+            className={`w-full py-2.5 rounded-xl text-white text-sm font-semibold transition ${
+              isLastQuestion
+                ? "bg-emerald-700 hover:bg-emerald-800"
+                : "bg-sky-700 hover:bg-sky-800"
+            }`}
           >
             {isLastQuestion ? "Finish" : "Next Question"}
           </button>

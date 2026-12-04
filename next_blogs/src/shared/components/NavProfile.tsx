@@ -134,17 +134,7 @@ export default function NavProfile({
   }
 
   if (!user) {
-    return (
-      <Link
-        href="/auth"
-        id="navbar-login-btn"
-        className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg border border-[var(--foreground)] hover:bg-[var(--foreground)] hover:text-[var(--background)] transition-all duration-200 hover:scale-105"
-        title="Login"
-      >
-        <FaSignInAlt className="text-xs" />
-        <span>Login</span>
-      </Link>
-    );
+    return
   }
 
   return (
@@ -164,11 +154,10 @@ export default function NavProfile({
 
       {/* Dropdown Menu */}
       <div
-        className={`absolute top-full right-0 mt-2 transition-all duration-200 z-50 ${
-          isProfileOpen
+        className={`absolute top-full right-0 mt-2 transition-all duration-200 z-50 ${isProfileOpen
             ? "opacity-100 visible translate-y-0"
             : "opacity-0 invisible -translate-y-1 pointer-events-none"
-        }`}
+          }`}
       >
         <div className="bg-[var(--background)] border border-[var(--foreground)] rounded-xl shadow-2xl p-2 min-w-[200px] flex flex-col gap-1 backdrop-blur-md">
           {/* User Info */}
