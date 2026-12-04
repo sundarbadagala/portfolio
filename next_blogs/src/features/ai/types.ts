@@ -138,9 +138,9 @@ export type ViewMode = "config" | "taking" | "result";
 
 export interface IStoredActiveTest {
   questions: ITestQuestion[];
-  userAnswers: Record<string, string>;
-  currentQuestionIndex: number;
-  elapsedSeconds: number;
+  userAnswers?: Record<string, string>;
+  currentQuestionIndex?: number;
+  elapsedSeconds?: number;
   selectedSubject: string;
   selectedLevel: DifficultyLevel;
   selectedCount: QuestionCount;

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import Container from "@/shared/components/Container";
-import OnlineExam from "@/shared/components/OnlineExam";
+import OnlineExam, { type OnlineExamSubmitData } from "@/shared/components/OnlineExam";
 import ExamResult from "@/shared/components/ExamResult";
 import ExamSelection from "@/shared/components/ExamSelection";
 import {
@@ -39,14 +39,10 @@ export default function AiTestFeature() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
   const [questions, setQuestions] = useState<ITestQuestion[]>([]);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [userAnswers, setUserAnswers] = useState<Record<string, string>>({}); // question_id -> options_id
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Result state
   const [testResult, setTestResult] = useState<ITestResult | null>(null);
+  const [timeSpent, setTimeSpent] = useState("00:00");
 
   // Fetch available subjects on mount
   useEffect(() => {
@@ -90,15 +86,6 @@ export default function AiTestFeature() {
         const parsed: IStoredActiveTest = JSON.parse(saved);
         if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
           setQuestions(parsed.questions);
-          setUserAnswers(parsed.userAnswers || {});
-          setCurrentQuestionIndex(
-            typeof parsed.currentQuestionIndex === "number" &&
-              parsed.currentQuestionIndex >= 0 &&
-              parsed.currentQuestionIndex < parsed.questions.length
-              ? parsed.currentQuestionIndex
-              : 0
-          );
-          setElapsedSeconds(typeof parsed.elapsedSeconds === "number" ? parsed.elapsedSeconds : 0);
           if (parsed.selectedSubject) setSelectedSubject(parsed.selectedSubject);
           if (parsed.selectedLevel) setSelectedLevel(parsed.selectedLevel);
           if (parsed.selectedCount) setSelectedCount(parsed.selectedCount);
@@ -110,14 +97,11 @@ export default function AiTestFeature() {
     }
   }, []);
 
-  // Synchronize active test state with localStorage whenever in taking mode
+  // Synchronize active test session with localStorage whenever in taking mode
   useEffect(() => {
     if (viewMode === "taking" && questions.length > 0) {
       const sessionData: IStoredActiveTest = {
         questions,
-        userAnswers,
-        currentQuestionIndex,
-        elapsedSeconds,
         selectedSubject,
         selectedLevel,
         selectedCount,
@@ -132,31 +116,10 @@ export default function AiTestFeature() {
   }, [
     viewMode,
     questions,
-    userAnswers,
-    currentQuestionIndex,
-    elapsedSeconds,
     selectedSubject,
     selectedLevel,
     selectedCount,
   ]);
-
-  // Timer for active test
-  useEffect(() => {
-    if (viewMode !== "taking" || isGenerating || isSubmitting || isPaused) return;
-
-    const timer = setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [viewMode, isGenerating, isSubmitting, isPaused]);
-
-  // Format timer
-  const formattedTime = useMemo(() => {
-    const mins = Math.floor(elapsedSeconds / 60);
-    const secs = elapsedSeconds % 60;
-    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
-  }, [elapsedSeconds]);
 
   // Start Assessment
   const handleStartTest = async () => {
@@ -164,10 +127,6 @@ export default function AiTestFeature() {
 
     setIsGenerating(true);
     setGenerationError(null);
-    setUserAnswers({});
-    setCurrentQuestionIndex(0);
-    setElapsedSeconds(0);
-    setIsPaused(false);
 
     try {
       const generated = await generateTest({
@@ -187,9 +146,6 @@ export default function AiTestFeature() {
       try {
         const sessionData: IStoredActiveTest = {
           questions: generated,
-          userAnswers: {},
-          currentQuestionIndex: 0,
-          elapsedSeconds: 0,
           selectedSubject,
           selectedLevel,
           selectedCount,
@@ -207,16 +163,11 @@ export default function AiTestFeature() {
     }
   };
 
-  // Option selection
-  const handleSelectOption = (questionId: string, optionId: string) => {
-    setUserAnswers((prev) => ({
-      ...prev,
-      [questionId]: optionId,
-    }));
-  };
-
   // Submit test
-  const handleSubmitTest = async () => {
+  const handleSubmitTest = async ({
+    userAnswers,
+    formattedTime,
+  }: OnlineExamSubmitData) => {
     if (questions.length === 0) return;
 
     const testId = questions[0].test_id;
@@ -225,7 +176,6 @@ export default function AiTestFeature() {
       return;
     }
 
-    setIsSubmitting(true);
     try {
       // Build submission questions with user's selected choice marked is_correct: true
       const submissionQuestions: ITestQuestion[] = questions.map((q) => {
@@ -251,13 +201,13 @@ export default function AiTestFeature() {
         console.warn("Failed to clear test session from localStorage:", e);
       }
 
+      setTimeSpent(formattedTime);
       setTestResult(result);
       setViewMode("result");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to submit assessment";
       alert(msg);
-    } finally {
-      setIsSubmitting(false);
+      throw err;
     }
   };
 
@@ -270,10 +220,8 @@ export default function AiTestFeature() {
     }
     setViewMode("config");
     setQuestions([]);
-    setUserAnswers({});
     setTestResult(null);
-    setElapsedSeconds(0);
-    setIsPaused(false);
+    setTimeSpent("00:00");
     setGenerationError(null);
   };
 
@@ -305,21 +253,8 @@ export default function AiTestFeature() {
       {viewMode === "taking" && questions.length > 0 && (
         <OnlineExam
           questions={questions}
-          userAnswers={userAnswers}
-          onSelectOption={handleSelectOption}
-          currentQuestionIndex={currentQuestionIndex}
-          onQuestionChange={setCurrentQuestionIndex}
-          elapsedSeconds={elapsedSeconds}
-          level={selectedLevel}
-          isSubmitting={isSubmitting}
-          isPaused={isPaused}
-          onTogglePause={() => setIsPaused((prev) => !prev)}
           onSubmit={handleSubmitTest}
-          onQuit={() => {
-            if (confirm("Are you sure you want to quit this assessment? Your progress will not be saved.")) {
-              handleResetToConfig();
-            }
-          }}
+          onQuit={handleResetToConfig}
         />
       )}
 
@@ -329,7 +264,7 @@ export default function AiTestFeature() {
       {viewMode === "result" && testResult && (
         <ExamResult
           result={testResult}
-          timeSpent={formattedTime}
+          timeSpent={timeSpent}
           onReset={handleResetToConfig}
           onRetake={handleStartTest}
         />

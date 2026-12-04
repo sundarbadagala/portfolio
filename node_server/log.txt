@@ -5288,3 +5288,205 @@
 1796363273953:::1 GET: /api/v1/tests/subjects
 
 1796363320202:::1 POST: /api/v1/tests/generate
+
+1796363951299:::1 GET: /api/v1/auth/me
+
+1796363951677:::1 GET: /api/v1/auth/me
+
+1796363951742:::1 GET: /api/v1/tests/subjects
+
+1796363951750:::1 GET: /api/v1/tests/subjects
+
+1796364406987:::1 GET: /api/v1/tests/subjects
+
+1796364407024:::1 GET: /api/v1/tests/subjects
+
+1796364441369:::1 GET: /api/v1/auth/me
+
+1796364441626:::1 GET: /api/v1/auth/me
+
+1796364441645:::1 GET: /api/v1/tests/subjects
+
+1796364441654:::1 GET: /api/v1/tests/subjects
+
+1796364453208:::1 GET: /api/v1/auth/me
+
+1796364453377:::1 GET: /api/v1/auth/me
+
+1796364453584:::1 GET: /api/v1/tests/subjects
+
+1796364453598:::1 GET: /api/v1/tests/subjects
+
+1796365103176:::1 GET: /api/v1/auth/me
+
+1796365104893:::1 GET: /api/v1/auth/me
+
+1796365104996:::1 GET: /api/v1/tests/subjects
+
+1796365105007:::1 GET: /api/v1/tests/subjects
+
+1796365123229:::1 GET: /api/v1/auth/me
+
+1796365123332:::1 GET: /api/v1/auth/me
+
+1796365133238:::1 GET: /api/v1/tests/subjects
+
+1796365133246:::1 GET: /api/v1/tests/subjects
+
+1796365139306:::1 POST: /api/v1/tests/generate
+
+1796365193144:::1 GET: /api/v1/auth/me
+
+1796365193191:::1 GET: /api/v1/auth/me
+
+1796365193230:::1 GET: /api/v1/tests/subjects
+
+1796365193247:::1 GET: /api/v1/tests/subjects
+
+1796365302998:::1 GET: /api/v1/auth/me
+
+1796365303099:::1 GET: /api/v1/auth/me
+
+1796365303601:::1 GET: /api/v1/tests/subjects
+
+1796365303616:::1 GET: /api/v1/tests/subjects
+
+1796365417598:::1 GET: /api/v1/auth/me
+
+1796365417746:::1 GET: /api/v1/auth/me
+
+1796365417826:::1 GET: /api/v1/tests/subjects
+
+1796365417832:::1 GET: /api/v1/tests/subjects
+
+1796365430662:::1 GET: /api/v1/tests/subjects
+
+1796365430673:::1 GET: /api/v1/tests/subjects
+
+1796365441761:::1 GET: /api/v1/auth/me
+
+1796365441832:::1 GET: /api/v1/auth/me
+
+1796365441981:::1 GET: /api/v1/tests/subjects
+
+1796365441990:::1 GET: /api/v1/tests/subjects
+
+1796365451331:::1 GET: /api/v1/auth/me
+
+1796365451433:::1 GET: /api/v1/auth/me
+
+1796365451585:::1 GET: /api/v1/tests/subjects
+
+1796365451605:::1 GET: /api/v1/tests/subjects
+
+1796365489998:::1 POST: /api/v1/tests/generate
+
+1796365526917:::1 POST: /api/v1/tests/submit
+
+1796365590189:::1 GET: /api/v1/chat/sessions
+
+1796365590565:::1 GET: /api/v1/chat/sessions
+
+1796365602612:::1 DELETE: /api/v1/chat/sessions
+
+1796365644634:::1 GET: /api/v1/learn/topics
+
+1796365644755:::1 GET: /api/v1/learn/topics
+
+1796365649041:::1 GET: /api/v1/learn/topics/javascript/lessons
+
+1796365649166:::1 GET: /api/v1/learn/topics/javascript/lessons
+
+1796365651307:::1 GET: /api/v1/learn/lessons/CLXTCURI
+
+1796365670323:::1 POST: /api/v1/learn/lessons/CLXTCURI/ask-ai
+
+1796365861454:::1 POST: /api/v1/learn/lessons/CLXTCURI/ask-ai
+
+1796365914137:::1 POST: /api/v1/learn/lessons/CLXTCURI/test/generate
+
+1796365914137:::1 POST: /api/v1/learn/lessons/CLXTCURI/test/generate
+
+1796365935228:::1 POST: /api/v1/learn/test/LTST_METWM5WWCW/answer
+
+1796365949380:::1 POST: /api/v1/learn/test/LTST_METWM5WWCW/answer
+
+1796365967215:::1 POST: /api/v1/learn/test/LTST_METWM5WWCW/answer
+
+1796365984905:::1 POST: /api/v1/learn/test/LTST_METWM5WWCW/answer
+
+1796365999633:::1 POST: /api/v1/learn/test/LTST_METWM5WWCW/answer
+
+1796366059297:::1 POST: /api/v1/learn/test/LTST_METWM5WWCW/answer
+
+1796366069778:::1 POST: /api/v1/learn/test/LTST_METWM5WWCW/answer
+
+1796366092377:::1 POST: /api/v1/learn/test/LTST_METWM5WWCW/answer
+
+1796366107808:::1 POST: /api/v1/learn/test/LTST_METWM5WWCW/answer
+
+1796366121524:::1 POST: /api/v1/learn/test/LTST_METWM5WWCW/answer
+
+1796366182646:::1 GET: /api/v1/learn/topics
+
+1796366182747:::1 GET: /api/v1/learn/topics
+
+1796366185533:::1 GET: /api/v1/learn/topics/nodejs/lessons
+
+1796366185658:::1 GET: /api/v1/learn/topics/nodejs/lessons
+
+1796366187658:::1 POST: /api/v1/learn/lessons/FSA9GTGP/progress
+
+1796366187660:::1 GET: /api/v1/learn/lessons/FSA9GTGP
+
+1796366197059:::1 POST: /api/v1/learn/lessons/FSA9GTGP/progress
+
+1796366203872:::1 POST: /api/v1/learn/lessons/R7JFHR1Q/progress
+
+1796366203877:::1 GET: /api/v1/learn/lessons/R7JFHR1Q
+
+1796366216264:::1 GET: /api/v1/learn/topics
+
+1796366216323:::1 GET: /api/v1/learn/topics
+
+1796366218157:::1 GET: /api/v1/learn/topics/javascript/lessons
+
+1796366218248:::1 GET: /api/v1/learn/topics/javascript/lessons
+
+1796366219906:::1 GET: /api/v1/learn/lessons/CLXTCURI
+
+1796366232286:::1 GET: /api/v1/learn/topics
+
+1796366232339:::1 GET: /api/v1/learn/topics
+
+1796366234194:::1 GET: /api/v1/learn/topics/nodejs/lessons
+
+1796366234279:::1 GET: /api/v1/learn/topics/nodejs/lessons
+
+1796366235969:::1 GET: /api/v1/learn/lessons/FSA9GTGP
+
+1796366261223:::1 POST: /api/v1/learn/lessons/5CFFB18T/progress
+
+1796366261227:::1 GET: /api/v1/learn/lessons/5CFFB18T
+
+1796366274442:::1 POST: /api/v1/learn/lessons/5CFFB18T/ask-ai
+
+1796366315017:::1 GET: /api/v1/learn/topics
+
+1796366315068:::1 GET: /api/v1/learn/topics
+
+1796366316254:::1 GET: /api/v1/learn/topics/javascript/lessons
+
+1796366316342:::1 GET: /api/v1/learn/topics/javascript/lessons
+
+1796366317312:::1 GET: /api/v1/learn/lessons/F2MA9NIZ
+
+1796366320068:::1 GET: /api/v1/learn/lessons/CLXTCURI
+
+1796366326241:::1 GET: /api/v1/learn/lessons/F2MA9NIZ
+
+1796366338401:::1 POST: /api/v1/learn/lessons/YO0KL7UZ/progress
+
+1796366338402:::1 GET: /api/v1/learn/lessons/YO0KL7UZ
+
+1796366361098:::1 POST: /api/v1/learn/lessons/YO0KL7UZ/ask-ai
