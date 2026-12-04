@@ -85,10 +85,10 @@ export default function AskAiChat({ lessonId, lessonTitle }: AskAiChatProps) {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full w-full min-w-0">
       <div
         ref={scrollContainerRef}
-        className="flex-1 overflow-y-auto p-4 space-y-4"
+        className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden p-4 space-y-4"
         data-lenis-prevent
       >
         {/* Lesson AI Tutor Hero Header */}
@@ -107,23 +107,18 @@ export default function AskAiChat({ lessonId, lessonTitle }: AskAiChatProps) {
 
         {/* Starter welcome bubble if empty */}
         {messages.length === 0 ? (
-          <div className="rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed bg-[var(--foreground)]/[0.05] border border-[#5c5d5e] opacity-85">
+          <div className="w-full text-left rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed bg-[var(--foreground)]/[0.05] border border-[#5c5d5e] opacity-85">
             Hello! I&apos;m your Lesson AI Tutor. Ask me anything about{" "}
             <span className="font-semibold">{lessonTitle}</span> and I&apos;ll help explain concepts or examples from this lesson.
           </div>
         ) : (
           messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex ${
-                msg.role === "user" ? "justify-end" : "justify-start"
-              }`}
-            >
+            <div key={msg.id} className="w-full flex min-w-0">
               <div
-                className={`max-w-[88%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed ${
+                className={`rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed min-w-0 break-words text-left ${
                   msg.role === "user"
-                    ? "bg-indigo-600 text-white rounded-br-sm"
-                    : "bg-[var(--foreground)]/[0.05] border border-[#5c5d5e] rounded-bl-sm prose prose-sm dark:prose-invert max-w-none"
+                    ? "ml-auto max-w-[85%] bg-indigo-600 text-white rounded-br-sm"
+                    : "mr-auto w-full max-w-full bg-[var(--foreground)]/[0.05] border border-[#5c5d5e] rounded-bl-sm prose prose-sm dark:prose-invert overflow-hidden [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_code]:break-words [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto"
                 }`}
               >
                 {msg.role === "user" ? (
@@ -137,7 +132,7 @@ export default function AskAiChat({ lessonId, lessonTitle }: AskAiChatProps) {
         )}
 
         {isSending && (
-          <div className="flex items-center gap-2 text-xs opacity-70 px-1">
+          <div className="w-full flex items-center gap-2 text-xs opacity-70 px-1 text-left">
             <Loader2 className="w-4 h-4 animate-spin text-indigo-500" />
             <span>Thinking...</span>
           </div>
