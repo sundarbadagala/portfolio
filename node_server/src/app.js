@@ -19,6 +19,7 @@ const search = require("./routes/search");
 const qanda = require("./routes/qanda");
 const auth = require("./routes/auth");
 const tests = require("./routes/test");
+const learn = require("./routes/learn");
 const $readme = require("./ejs/readme");
 
 const app = express();
@@ -55,6 +56,7 @@ app.use("/api/v1/search", search);
 app.use("/api/v1/qanda", qanda);
 app.use("/api/v1/tests", tests);
 app.use("/api/v1/test", tests);
+app.use("/api/v1/learn", learn);
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));

@@ -13,3 +13,4 @@ export const UPLOAD_CLOUDINARY =
 export const POST_QUERY = "/api/v1/query";
 export const API_DUMMY = "/api/v1/dummy";
 export const POST_QANDA = "/api/v1/qanda";
+export const POST_LESSON = "/api/v1/learn";

@@ -7,6 +7,8 @@ import {
   API_TESTS_SUBJECTS,
   API_TESTS_GENERATE,
   API_TESTS_SUBMIT,
+  API_LEARN,
+  API_LEARN_TOPICS,
 } from "@/shared/lib/endpoints";
 
 import type {
@@ -20,6 +22,13 @@ import type {
   IGenerateTestPayload,
   ISubmitTestPayload,
   ITestResult,
+  ILearnTopic,
+  ILearnLessonSummary,
+  ILearnLessonDetail,
+  ILearnAskAiResponse,
+  ILearnMcqSession,
+  ILearnAnswerEval,
+  LessonProgressStatus,
 } from "./types";
 
 export type {
@@ -33,6 +42,13 @@ export type {
   IGenerateTestPayload,
   ISubmitTestPayload,
   ITestResult,
+  ILearnTopic,
+  ILearnLessonSummary,
+  ILearnLessonDetail,
+  ILearnAskAiResponse,
+  ILearnMcqSession,
+  ILearnAnswerEval,
+  LessonProgressStatus,
 };
 
 interface ApiResponseData<T> {
@@ -176,5 +192,83 @@ export async function submitTest(payload: ISubmitTestPayload): Promise<ITestResu
     return data.data;
   }
   throw new Error(data?.message || "Failed to submit test and calculate score");
+}
+
+// ---- AI Learn Services ----
+
+export async function getLearnTopics(): Promise<ILearnTopic[]> {
+  const res = await api.get(API_LEARN_TOPICS);
+  const data = res.data as ApiResponseData<ILearnTopic[]>;
+  return data && data.status === "success" && Array.isArray(data.data) ? data.data : [];
+}
+
+export async function getLearnTopicLessons(topicSlug: string): Promise<ILearnLessonSummary[]> {
+  const res = await api.get(`${API_LEARN}/topics/${encodeURIComponent(topicSlug)}/lessons`);
+  const data = res.data as ApiResponseData<ILearnLessonSummary[]>;
+  return data && data.status === "success" && Array.isArray(data.data) ? data.data : [];
+}
+
+export async function getLearnLessonById(lessonId: string): Promise<ILearnLessonDetail> {
+  const res = await api.get(`${API_LEARN}/lessons/${encodeURIComponent(lessonId)}`);
+  const data = res.data as ApiResponseData<ILearnLessonDetail>;
+  if (data && data.status === "success" && data.data) {
+    return data.data;
+  }
+  throw new Error(data?.message || "Failed to load lesson content");
+}
+
+export async function updateLearnLessonProgress(
+  lessonId: string,
+  status: Extract<LessonProgressStatus, "started" | "completed">
+): Promise<{ lesson_id: string; topic_id: string; status: LessonProgressStatus }> {
+  const res = await api.post(`${API_LEARN}/lessons/${encodeURIComponent(lessonId)}/progress`, {
+    payload: { status },
+  });
+  const data = res.data as ApiResponseData<{
+    lesson_id: string;
+    topic_id: string;
+    status: LessonProgressStatus;
+  }>;
+  if (data && data.status === "success" && data.data) {
+    return data.data;
+  }
+  throw new Error(data?.message || "Failed to update lesson progress");
+}
+
+export async function askLearnLessonAi(
+  lessonId: string,
+  payload: { question: string; history?: { role: "user" | "assistant"; content: string }[] }
+): Promise<ILearnAskAiResponse> {
+  const res = await api.post(`${API_LEARN}/lessons/${encodeURIComponent(lessonId)}/ask-ai`, {
+    payload,
+  });
+  const data = res.data as ApiResponseData<ILearnAskAiResponse>;
+  if (data && data.status === "success" && data.data) {
+    return data.data;
+  }
+  throw new Error(data?.message || "Failed to get AI response");
+}
+
+export async function generateLearnLessonTest(lessonId: string): Promise<ILearnMcqSession> {
+  const res = await api.post(`${API_LEARN}/lessons/${encodeURIComponent(lessonId)}/test/generate`);
+  const data = res.data as ApiResponseData<ILearnMcqSession>;
+  if (data && data.status === "success" && data.data) {
+    return data.data;
+  }
+  throw new Error(data?.message || "Failed to generate lesson quiz");
+}
+
+export async function submitLearnTestAnswer(
+  sessionId: string,
+  payload: { question_id: string; selected_option_id: string }
+): Promise<ILearnAnswerEval> {
+  const res = await api.post(`${API_LEARN}/test/${encodeURIComponent(sessionId)}/answer`, {
+    payload,
+  });
+  const data = res.data as ApiResponseData<ILearnAnswerEval>;
+  if (data && data.status === "success" && data.data) {
+    return data.data;
+  }
+  throw new Error(data?.message || "Failed to evaluate answer");
 }
 

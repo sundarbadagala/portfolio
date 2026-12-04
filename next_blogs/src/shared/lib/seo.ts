@@ -279,6 +279,37 @@ export function getGameSchema(game: {
 }
 
 /**
+ * JSON-LD: Course / Learning Resource Schema for AI Learn topics
+ */
+export function getCourseSchema(course: {
+  topic: string;
+  topicSlug: string;
+  description?: string;
+  lessonCount?: number;
+}) {
+  const siteUrl = SITE_CONFIG.url;
+  const url = `${siteUrl}/ai/learn/${encodeURIComponent(course.topicSlug)}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: `${course.topic} — AI Learn`,
+    description:
+      course.description ||
+      `Interactive lessons, progress tracking, lesson-scoped AI tutor, and 10-question quizzes for ${course.topic}.`,
+    url,
+    provider: {
+      "@type": "Person",
+      name: SITE_CONFIG.author.name,
+      url: siteUrl,
+    },
+    ...(course.lessonCount !== undefined && {
+      numberOfCredits: course.lessonCount,
+    }),
+    isAccessibleForFree: true,
+  };
+}
+
+/**
  * JSON-LD: BreadcrumbList Schema
  */
 export function getBreadcrumbSchema(items: { name: string; path: string }[]) {

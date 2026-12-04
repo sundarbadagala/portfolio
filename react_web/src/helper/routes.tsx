@@ -54,6 +54,12 @@ export const SIDE_BAR_ROUTES = [
     isPublic: false,
     icon: <IoHomeSharp size={22} />
   },
+  {
+    name: "Lessons",
+    path: "/dashboard/lesson/list",
+    isPublic: false,
+    icon: <IoHomeSharp size={22} />
+  },
 ];
 
 export const publicRoutes = [

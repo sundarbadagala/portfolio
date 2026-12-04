@@ -147,4 +147,72 @@ export interface IStoredActiveTest {
   timestamp: number;
 }
 
+// ---- AI Learn Types ----
+
+export type LessonProgressStatus = "not_started" | "started" | "completed";
+
+export interface ILearnTopic {
+  topic_id: string;
+  topic_slug: string;
+  topic: string;
+  lessonCount: number;
+}
+
+export interface ILearnLessonSummary {
+  lesson_id: string;
+  topic_id: string;
+  topic_slug: string;
+  topic: string;
+  lesson: string;
+  lesson_number: number;
+  slug: string;
+  date?: string;
+  status: LessonProgressStatus;
+}
+
+export interface ILearnLessonDetail extends ILearnLessonSummary {
+  content: string;
+}
+
+export interface ILearnAskAiResponse {
+  answer: string;
+  offTopic: boolean;
+  lesson_id: string;
+  topic: string;
+  lesson: string;
+}
+
+export interface ILearnMcqOption {
+  options_id: string;
+  option_1: string;
+  option_text?: string;
+}
+
+export interface ILearnMcqQuestion {
+  question_id: string;
+  question: string;
+  concept?: string;
+  hint?: string;
+  marks?: number;
+  options: ILearnMcqOption[];
+}
+
+export interface ILearnMcqSession {
+  sessionId: string;
+  lesson_id: string;
+  topic: string;
+  lesson: string;
+  totalQuestions: number;
+  questions: ILearnMcqQuestion[];
+}
+
+export interface ILearnAnswerEval {
+  sessionId: string;
+  question_id: string;
+  selected_option_id: string;
+  correct_option_id: string | null;
+  is_correct: boolean;
+  hint?: string;
+}
+
 

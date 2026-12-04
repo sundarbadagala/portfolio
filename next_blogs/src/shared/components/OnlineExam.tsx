@@ -1,55 +1,19 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  Clock,
-  ArrowRight,
   ArrowLeft,
+  ArrowRight,
+  Check,
   CheckCircle2,
+  Clock,
+  Copy,
   HelpCircle,
+  Pause,
+  Play,
   Zap,
-  Atom,
-  Globe,
-  Palette,
-  FileCode,
-  Code2,
-  Terminal,
-  Cpu,
 } from "lucide-react";
 import type { ITestQuestion, DifficultyLevel } from "@/features/ai/types";
-
-const DIFFICULTY_CONFIG: Record<
-  DifficultyLevel,
-  { label: string; badge: string; color: string }
-> = {
-  beginner: {
-    label: "Beginner",
-    badge: "Foundational",
-    color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/30",
-  },
-  medium: {
-    label: "Medium",
-    badge: "Intermediate",
-    color: "text-amber-400 bg-amber-500/10 border-amber-500/30",
-  },
-  advanced: {
-    label: "Advanced",
-    badge: "Expert",
-    color: "text-purple-400 bg-purple-500/10 border-purple-500/30",
-  },
-};
-
-function getSubjectIcon(slug: string) {
-  const s = slug.toLowerCase();
-  if (s.includes("react")) return <Atom className="w-6 h-6 text-sky-400" />;
-  if (s.includes("next")) return <Globe className="w-6 h-6 text-white" />;
-  if (s.includes("css")) return <Palette className="w-6 h-6 text-pink-400" />;
-  if (s.includes("html")) return <FileCode className="w-6 h-6 text-orange-400" />;
-  if (s.includes("type") || s.includes("ts")) return <Code2 className="w-6 h-6 text-blue-400" />;
-  if (s.includes("node")) return <Terminal className="w-6 h-6 text-emerald-400" />;
-  if (s.includes("java") || s.includes("js")) return <Zap className="w-6 h-6 text-yellow-400" />;
-  return <Cpu className="w-6 h-6 text-primary-400" />;
-}
 
 export interface OnlineExamProps {
   questions: ITestQuestion[];
@@ -60,8 +24,101 @@ export interface OnlineExamProps {
   elapsedSeconds: number;
   level?: DifficultyLevel;
   isSubmitting?: boolean;
+  isPaused?: boolean;
+  onTogglePause?: () => void;
   onSubmit: () => void;
   onQuit: () => void;
+}
+
+function QuestionCodeBlock({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const lines = code.split("\n");
+
+  const handleCopy = () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(code);
+      }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  };
+
+  return (
+    <div className="relative my-4 rounded-xl border border-[#5c5d5e] bg-[#0d1117] overflow-hidden">
+      <button
+        type="button"
+        onClick={handleCopy}
+        title="Copy code"
+        aria-label="Copy code"
+        className="absolute top-3 right-3 z-10 p-1.5 rounded-lg border border-[#5c5d5e] bg-[#161b22] text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+      >
+        {copied ? (
+          <Check className="w-3.5 h-3.5 text-emerald-400" />
+        ) : (
+          <Copy className="w-3.5 h-3.5" />
+        )}
+      </button>
+
+      <div className="overflow-x-auto p-4 pr-12 font-mono text-xs sm:text-sm leading-relaxed text-slate-100">
+        {lines.map((line, i) => (
+          <div key={i} className="flex">
+            <span className="select-none w-7 shrink-0 text-right pr-4 text-slate-500">
+              {i + 1}
+            </span>
+            <span className="whitespace-pre">{line || " "}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function QuestionTextRenderer({ text }: { text: string }) {
+  const segments = text.split(/(```[\s\S]*?```)/g);
+
+  const renderInline = (chunk: string) => {
+    const inlineParts = chunk.split(/(`[^`]+`)/g);
+    return inlineParts.map((part, idx) => {
+      if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
+        return (
+          <code
+            key={idx}
+            className="px-1.5 py-0.5 rounded-md bg-[var(--foreground)]/10 font-mono text-[0.9em]"
+          >
+            {part.slice(1, -1)}
+          </code>
+        );
+      }
+      return <span key={idx}>{part}</span>;
+    });
+  };
+
+  return (
+    <div className="space-y-2 mb-6">
+      {segments.map((segment, index) => {
+        if (segment.startsWith("```") && segment.endsWith("```")) {
+          const match = segment.match(/```(?:\w*)\n?([\s\S]*?)```/);
+          const code = (match ? match[1] : segment.slice(3, -3)).replace(/\n$/, "");
+          return <QuestionCodeBlock key={index} code={code} />;
+        }
+
+        const trimmed = segment.trim();
+        if (!trimmed) return null;
+
+        return (
+          <h2
+            key={index}
+            className="text-left text-lg sm:text-xl font-bold text-[var(--foreground)] leading-relaxed whitespace-pre-line"
+          >
+            {renderInline(trimmed)}
+          </h2>
+        );
+      })}
+    </div>
+  );
 }
 
 export default function OnlineExam({
@@ -71,16 +128,39 @@ export default function OnlineExam({
   currentQuestionIndex,
   onQuestionChange,
   elapsedSeconds,
-  level = "beginner",
   isSubmitting = false,
+  isPaused: controlledPaused,
+  onTogglePause,
   onSubmit,
   onQuit,
 }: OnlineExamProps) {
   const [showHint, setShowHint] = useState(false);
+  const [markedIds, setMarkedIds] = useState<Record<string, boolean>>({});
+  const [visitedIds, setVisitedIds] = useState<Record<string, boolean>>({});
+  const [localPaused, setLocalPaused] = useState(false);
+
+  const isPaused = controlledPaused !== undefined ? controlledPaused : localPaused;
+  const togglePause = onTogglePause || (() => setLocalPaused((p) => !p));
 
   const totalQuestions = questions.length;
   const currentQuestion = questions[currentQuestionIndex];
   const answeredCount = Object.keys(userAnswers).length;
+  const markedCount = useMemo(
+    () => Object.values(markedIds).filter(Boolean).length,
+    [markedIds]
+  );
+
+  // Reset hint and mark question visited when changing question
+  useEffect(() => {
+    setShowHint(false);
+    if (currentQuestion?.question_id) {
+      setVisitedIds((prev) =>
+        prev[currentQuestion.question_id]
+          ? prev
+          : { ...prev, [currentQuestion.question_id]: true }
+      );
+    }
+  }, [currentQuestionIndex, currentQuestion?.question_id]);
 
   const formattedTime = useMemo(() => {
     const mins = Math.floor(elapsedSeconds / 60);
@@ -92,108 +172,86 @@ export default function OnlineExam({
     return null;
   }
 
-  const diffConfig = DIFFICULTY_CONFIG[level] || DIFFICULTY_CONFIG.beginner;
+  const isCurrentMarked = Boolean(markedIds[currentQuestion.question_id]);
+
+  const handleToggleMarkReview = () => {
+    const qId = currentQuestion.question_id;
+    setMarkedIds((prev) => ({
+      ...prev,
+      [qId]: !prev[qId],
+    }));
+  };
 
   return (
-    <div className="space-y-6 animate-fade-in max-w-4xl mx-auto">
-      {/* Top Status Bar */}
-      <div className="p-4 sm:p-5 rounded-2xl border border-white/10 bg-mono-800/80 backdrop-blur-xl shadow-xl flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl border border-white/10 bg-mono-900">
-            {getSubjectIcon(currentQuestion.subject)}
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-white capitalize">
-                {currentQuestion.subject} Assessment
+    <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* Left Column: Question Card */}
+      <div className="lg:col-span-9 rounded-2xl border border-[#5c5d5e] bg-[var(--background)] p-5 sm:p-7 shadow-sm relative overflow-hidden text-left">
+        {isPaused && (
+          <div className="absolute inset-0 z-20 backdrop-blur-md bg-[var(--background)]/85 flex flex-col items-center justify-center p-6 text-center space-y-4">
+            <Pause className="w-10 h-10 text-amber-400" />
+            <div>
+              <h3 className="text-lg font-bold text-[var(--foreground)]">
+                Assessment Paused
               </h3>
-              <span
-                className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ${diffConfig.color}`}
-              >
-                {diffConfig.label}
-              </span>
+              <p className="text-xs opacity-70 mt-1">
+                Timer is paused at {formattedTime}. Resume whenever you are ready.
+              </p>
             </div>
-            <div className="text-xs text-text-400">
-              Question {currentQuestionIndex + 1} of {totalQuestions}
-            </div>
+            <button
+              type="button"
+              onClick={togglePause}
+              className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-2 transition"
+            >
+              <Play className="w-3.5 h-3.5" />
+              <span>Resume Test</span>
+            </button>
           </div>
-        </div>
+        )}
 
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-white/10 bg-mono-900/80 text-xs font-mono font-medium text-white">
-            <Clock className="w-3.5 h-3.5 text-primary-400" />
-            <span>{formattedTime}</span>
-          </div>
-          <button
-            type="button"
-            onClick={onQuit}
-            className="text-xs text-text-400 hover:text-white px-3 py-1.5 rounded-lg border border-transparent hover:border-white/10 transition-colors"
-          >
-            Quit
-          </button>
-        </div>
-      </div>
-
-      {/* Progress Bar */}
-      <div className="w-full bg-mono-800 rounded-full h-2 overflow-hidden border border-white/5">
-        <div
-          className="bg-gradient-to-r from-primary-500 to-sky-400 h-full transition-all duration-300"
-          style={{
-            width: `${((currentQuestionIndex + 1) / totalQuestions) * 100}%`,
-          }}
-        />
-      </div>
-
-      {/* Main Question Card */}
-      <div className="p-6 sm:p-8 rounded-3xl border border-white/10 bg-mono-900/90 shadow-2xl backdrop-blur-xl relative">
+        {/* Top Row: Q# + Concept pill on left, Marks on right */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-white px-3 py-1 rounded-lg border border-white/10 bg-mono-800">
+          <div className="flex flex-wrap items-center justify-start gap-2 mr-auto">
+            <span className="text-xs font-bold px-2.5 py-1 rounded-md border border-[#5c5d5e] bg-[var(--foreground)]/10">
               Q{currentQuestionIndex + 1}
             </span>
             {currentQuestion.concept && (
-              <span className="text-xs font-medium text-primary-300 px-3 py-1 rounded-lg border border-primary-400/20 bg-primary-500/10">
+              <span className="text-xs font-medium text-sky-600 dark:text-sky-300 px-3 py-1 rounded-md border border-sky-500/35 bg-sky-500/15">
                 Concept: {currentQuestion.concept}
               </span>
             )}
           </div>
-          <span className="text-xs font-semibold text-text-400">
+
+          <span className="ml-auto text-xs font-semibold opacity-75 text-right">
             Marks: {currentQuestion.marks || 1}
           </span>
         </div>
 
-        {/* Question Text */}
-        <h2 className="text-lg sm:text-xl font-bold text-white leading-relaxed mb-8">
-          {currentQuestion.question}
-        </h2>
+        {/* Question + Code Block */}
+        <QuestionTextRenderer text={currentQuestion.question} />
 
         {/* Options List */}
-        <div className="space-y-3 mb-8">
+        <div className="space-y-3 mb-6">
           {currentQuestion.options.map((opt, optIndex) => {
-            const isSelected = userAnswers[currentQuestion.question_id] === opt.options_id;
-            const letter = String.fromCharCode(65 + optIndex); // A, B, C, D
+            const isSelected =
+              userAnswers[currentQuestion.question_id] === opt.options_id;
+            const letter = String.fromCharCode(65 + optIndex);
 
             return (
               <button
                 key={opt.options_id}
                 type="button"
-                onClick={() => onSelectOption(currentQuestion.question_id, opt.options_id)}
-                className={`w-full text-left p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex items-center gap-4 ${
-                  isSelected
-                    ? "border-primary-400 bg-primary-500/15 ring-2 ring-primary-400/30 text-white shadow-lg shadow-primary-500/10"
-                    : "border-white/10 bg-mono-800/50 hover:border-white/25 hover:bg-mono-800 text-text-200"
-                }`}
-              >
-                <span
-                  className={`flex items-center justify-center w-8 h-8 rounded-xl font-bold text-xs flex-shrink-0 transition-colors ${
-                    isSelected
-                      ? "bg-primary-500 text-white shadow-md shadow-primary-500/40"
-                      : "border border-white/10 bg-mono-900 text-text-400"
+                onClick={() =>
+                  onSelectOption(currentQuestion.question_id, opt.options_id)
+                }
+                className={`w-full text-left px-4 py-3.5 rounded-xl border transition-all duration-200 flex items-center justify-start gap-3 ${isSelected
+                  ? "border-sky-500 bg-sky-500/15 ring-1 ring-sky-500/60 shadow-sm"
+                  : "border-[#5c5d5e] bg-[var(--foreground)]/[0.02] hover:border-sky-400/50 hover:bg-[var(--foreground)]/[0.05]"
                   }`}
-                >
-                  {letter}
+              >
+                <span className="text-sm font-bold text-sky-500 dark:text-sky-400 shrink-0">
+                  {letter}.
                 </span>
-                <span className="text-sm sm:text-base font-medium leading-normal flex-1">
+                <span className="flex-1 text-sm sm:text-base font-medium leading-snug text-left">
                   {opt.option_1}
                 </span>
               </button>
@@ -201,21 +259,23 @@ export default function OnlineExam({
           })}
         </div>
 
-        {/* Hint Accordion */}
+        {/* Hint Trigger / Box */}
         {currentQuestion.hint && (
-          <div className="pt-4 border-t border-white/10">
+          <div className="pt-2">
             {!showHint ? (
-              <button
-                type="button"
-                onClick={() => setShowHint(true)}
-                className="inline-flex items-center gap-1.5 text-xs text-amber-400/90 hover:text-amber-300 font-medium transition-colors"
-              >
-                <HelpCircle className="w-3.5 h-3.5" />
-                <span>Need a hint?</span>
-              </button>
+              <div className="flex justify-start">
+                <button
+                  type="button"
+                  onClick={() => setShowHint(true)}
+                  className="inline-flex items-center gap-1.5 text-xs text-amber-500 dark:text-amber-400 hover:underline font-medium transition-colors"
+                >
+                  <HelpCircle className="w-3.5 h-3.5" />
+                  <span>Need a hint?</span>
+                </button>
+              </div>
             ) : (
-              <div className="p-4 rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-200 text-xs flex items-start gap-2.5">
-                <Zap className="w-4 h-4 flex-shrink-0 text-amber-400 mt-0.5" />
+              <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-200 text-xs flex items-start gap-2.5 text-left">
+                <Zap className="w-4 h-4 flex-shrink-0 text-amber-500 mt-0.5" />
                 <div>
                   <span className="font-bold mr-1">Hint:</span>
                   <span>{currentQuestion.hint}</span>
@@ -226,95 +286,149 @@ export default function OnlineExam({
         )}
       </div>
 
-      {/* Navigation & Question Grid Palette */}
-      <div className="p-4 sm:p-6 rounded-2xl border border-white/10 bg-mono-900/90 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
-        {/* Prev / Next buttons */}
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <button
-            type="button"
-            disabled={currentQuestionIndex === 0}
-            onClick={() => {
-              onQuestionChange(Math.max(0, currentQuestionIndex - 1));
-              setShowHint(false);
-            }}
-            className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-white/10 bg-mono-800 hover:bg-mono-700 disabled:opacity-30 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors"
+      {/* Right Column: Questions Palette + Controls */}
+      <div className="lg:col-span-3 flex flex-col gap-4 lg:h-[calc(100vh-140px)]">
+        {/* Questions Palette Box (60% height with internal scroll) */}
+        <div className="h-[50vh] lg:h-[50%] flex flex-col rounded-2xl border border-[#5c5d5e] bg-[var(--background)] p-4 sm:p-5 shadow-sm overflow-hidden">
+          <div className="w-full flex items-center justify-between gap-2 pb-3 border-b border-[#5c5d5e]/40 shrink-0">
+            <h3 className="text-sm font-bold text-[var(--foreground)] text-left mr-auto">
+              Questions Palette
+            </h3>
+            <span className="ml-auto inline-flex items-center gap-1 text-[11px] font-mono opacity-75 shrink-0">
+              <Clock className="w-3 h-3" />
+              {formattedTime}
+            </span>
+          </div>
+
+          <div
+            className="flex-1 min-h-0 overflow-y-auto pt-3 pr-1 space-y-4"
+            data-lenis-prevent
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Previous</span>
-          </button>
-          <button
-            type="button"
-            disabled={currentQuestionIndex === totalQuestions - 1}
-            onClick={() => {
-              onQuestionChange(Math.min(totalQuestions - 1, currentQuestionIndex + 1));
-              setShowHint(false);
-            }}
-            className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-white/10 bg-mono-800 hover:bg-mono-700 disabled:opacity-30 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors"
-          >
-            <span>Next</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+            <div className="grid grid-cols-5 gap-2">
+              {questions.map((q, idx) => {
+                const isAnswered = Boolean(userAnswers[q.question_id]);
+                const isMarked = Boolean(markedIds[q.question_id]);
+                const isVisited = Boolean(visitedIds[q.question_id]);
+                const isCurrent = idx === currentQuestionIndex;
+
+                let tileClass =
+                  "border-[#5c5d5e] bg-[var(--foreground)]/10 opacity-85 hover:opacity-100";
+
+                if (isMarked) {
+                  tileClass = `border-purple-400 bg-gradient-to-br from-purple-600 to-fuchsia-600 text-white shadow-sm shadow-purple-500/30 ${isCurrent ? "ring-2 ring-blue-400" : ""
+                    }`;
+                } else if (isCurrent) {
+                  tileClass =
+                    "border-blue-500 bg-blue-600 text-white shadow-sm shadow-blue-500/30";
+                } else if (isAnswered) {
+                  tileClass =
+                    "border-emerald-500/60 bg-emerald-600/80 text-white";
+                } else if (isVisited) {
+                  tileClass =
+                    "border-amber-400 bg-gradient-to-br from-yellow-400 to-amber-500 text-slate-950 shadow-sm shadow-amber-500/20";
+                }
+
+                return (
+                  <button
+                    key={q.question_id}
+                    type="button"
+                    onClick={() => onQuestionChange(idx)}
+                    className={`h-8 rounded-lg border text-xs font-bold transition-all ${tileClass}`}
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
-        {/* Quick jump dots */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5">
-          {questions.map((q, idx) => {
-            const isAnswered = !!userAnswers[q.question_id];
-            const isCurrent = idx === currentQuestionIndex;
+        {/* Action Controls Stack */}
+        <div className="flex flex-col gap-2.5">
+          <button
+            type="button"
+            onClick={handleToggleMarkReview}
+            className={`w-full py-2.5 px-4 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition ${isCurrentMarked
+              ? "border-purple-400 bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white shadow-sm shadow-purple-500/30"
+              : "border-[#5c5d5e] bg-[var(--foreground)]/[0.03] hover:bg-[var(--foreground)]/10"
+              }`}
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span>{isCurrentMarked ? "Marked for Review" : "Mark for Review"}</span>
+          </button>
 
-            return (
-              <button
-                key={q.question_id}
-                type="button"
-                onClick={() => {
-                  onQuestionChange(idx);
-                  setShowHint(false);
-                }}
-                className={`w-7 h-7 rounded-lg text-xs font-bold transition-all ${
-                  isCurrent
-                    ? "border-2 border-primary-400 bg-primary-500 text-white shadow-md shadow-primary-500/40 scale-110"
-                    : isAnswered
-                    ? "border border-emerald-500/40 bg-emerald-500/20 text-emerald-300"
-                    : "border border-white/10 bg-mono-800 text-text-400 hover:border-white/20"
-                }`}
-              >
-                {idx + 1}
-              </button>
-            );
-          })}
-        </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              disabled={currentQuestionIndex === 0}
+              onClick={() => onQuestionChange(Math.max(0, currentQuestionIndex - 1))}
+              className="py-2.5 px-3 rounded-xl border border-[#5c5d5e] bg-[var(--foreground)]/[0.03] hover:bg-[var(--foreground)]/10 disabled:opacity-35 text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Previous</span>
+            </button>
 
-        {/* Submit Button */}
-        <button
-          type="button"
-          disabled={isSubmitting}
-          onClick={() => {
-            if (answeredCount < totalQuestions) {
-              const unanswered = totalQuestions - answeredCount;
-              if (
-                !confirm(
-                  `You still have ${unanswered} unanswered question(s). Are you sure you want to submit?`
-                )
-              ) {
-                return;
+            <button
+              type="button"
+              disabled={currentQuestionIndex === totalQuestions - 1}
+              onClick={() =>
+                onQuestionChange(Math.min(totalQuestions - 1, currentQuestionIndex + 1))
               }
-            }
-            onSubmit();
-          }}
-          className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 disabled:opacity-50 text-white font-bold text-xs tracking-wide shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-1.5"
-        >
-          {isSubmitting ? (
-            <>
-              <Clock className="w-3.5 h-3.5 animate-spin" />
-              <span>Grading...</span>
-            </>
-          ) : (
-            <>
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Submit ({answeredCount}/{totalQuestions})</span>
-            </>
-          )}
-        </button>
+              className="py-2.5 px-3 rounded-xl border border-[#5c5d5e] bg-[var(--foreground)]/[0.03] hover:bg-[var(--foreground)]/10 disabled:opacity-35 text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+            >
+              <span>Next</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={() => {
+              if (answeredCount < totalQuestions) {
+                const unanswered = totalQuestions - answeredCount;
+                if (
+                  !confirm(
+                    `You still have ${unanswered} unanswered question(s). Are you sure you want to submit?`
+                  )
+                ) {
+                  return;
+                }
+              }
+              onSubmit();
+            }}
+            className="w-full py-3 px-4 rounded-xl bg-emerald-400 hover:bg-emerald-300 disabled:opacity-50 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2"
+          >
+            {isSubmitting ? (
+              <>
+                <Clock className="w-4 h-4 animate-spin" />
+                <span>Grading...</span>
+              </>
+            ) : (
+              <span>
+                Submit Test ({answeredCount}/{totalQuestions})
+              </span>
+            )}
+          </button>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={onQuit}
+              className="py-2.5 px-3 rounded-xl border border-rose-500/60 bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 dark:text-rose-400 text-xs font-semibold transition"
+            >
+              Quit Exam
+            </button>
+
+            <button
+              type="button"
+              onClick={togglePause}
+              className="py-2.5 px-3 rounded-xl border border-rose-500/60 bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 dark:text-rose-400 text-xs font-semibold transition"
+            >
+              {isPaused ? "Resume Test" : "Pause Test"}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

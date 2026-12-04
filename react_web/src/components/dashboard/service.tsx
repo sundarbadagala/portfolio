@@ -58,3 +58,39 @@ export const QandAService = (() => {
     },
   };
 })();
+
+export const lessonService = (() => {
+  return {
+    async getLessonsApi() {
+      return await apiHandler.get(endpoints.POST_LESSON);
+    },
+    async getLessonsByTopicApi({ topic_id, topic }: { topic_id?: string; topic?: string }) {
+      if (topic_id) {
+        return await apiHandler.get(
+          `${endpoints.POST_LESSON}/topics/${encodeURIComponent(topic_id)}/lessons`
+        );
+      }
+      return await apiHandler.get(
+        `${endpoints.POST_LESSON}/by-topic?topic=${encodeURIComponent(topic || "")}`
+      );
+    },
+    async getLessonApi(id: string) {
+      return await apiHandler.get(`${endpoints.POST_LESSON}/${id}`);
+    },
+    async getTopicsApi() {
+      return await apiHandler.get(`${endpoints.POST_LESSON}/topics`);
+    },
+    async getLessonsListApi() {
+      return await apiHandler.get(`${endpoints.POST_LESSON}/lessons`);
+    },
+    async postLessonApi(payload: any) {
+      return await apiHandler.post(endpoints.POST_LESSON, { payload });
+    },
+    async updateLessonApi(id: string, payload: any) {
+      return await apiHandler.put(`${endpoints.POST_LESSON}/${id}`, { payload });
+    },
+    async deleteLessonApi(id: string) {
+      return await apiHandler.delete(`${endpoints.POST_LESSON}/${id}`, { payload: { id } });
+    },
+  };
+})();

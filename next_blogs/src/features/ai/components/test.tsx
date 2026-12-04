@@ -42,6 +42,7 @@ export default function AiTestFeature() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({}); // question_id -> options_id
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Result state
@@ -92,8 +93,8 @@ export default function AiTestFeature() {
           setUserAnswers(parsed.userAnswers || {});
           setCurrentQuestionIndex(
             typeof parsed.currentQuestionIndex === "number" &&
-            parsed.currentQuestionIndex >= 0 &&
-            parsed.currentQuestionIndex < parsed.questions.length
+              parsed.currentQuestionIndex >= 0 &&
+              parsed.currentQuestionIndex < parsed.questions.length
               ? parsed.currentQuestionIndex
               : 0
           );
@@ -141,14 +142,14 @@ export default function AiTestFeature() {
 
   // Timer for active test
   useEffect(() => {
-    if (viewMode !== "taking" || isGenerating || isSubmitting) return;
+    if (viewMode !== "taking" || isGenerating || isSubmitting || isPaused) return;
 
     const timer = setInterval(() => {
       setElapsedSeconds((prev) => prev + 1);
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [viewMode, isGenerating, isSubmitting]);
+  }, [viewMode, isGenerating, isSubmitting, isPaused]);
 
   // Format timer
   const formattedTime = useMemo(() => {
@@ -166,6 +167,7 @@ export default function AiTestFeature() {
     setUserAnswers({});
     setCurrentQuestionIndex(0);
     setElapsedSeconds(0);
+    setIsPaused(false);
 
     try {
       const generated = await generateTest({
@@ -271,11 +273,12 @@ export default function AiTestFeature() {
     setUserAnswers({});
     setTestResult(null);
     setElapsedSeconds(0);
+    setIsPaused(false);
     setGenerationError(null);
   };
 
   return (
-    <Container className="px-4 py-8 max-w-6xl">
+    <Container className="py-8">
       {/* ========================================================================= */}
       {/* 1. SELECTION & CONFIGURATION VIEW (SHARED REUSABLE COMPONENT)              */}
       {/* ========================================================================= */}
@@ -309,6 +312,8 @@ export default function AiTestFeature() {
           elapsedSeconds={elapsedSeconds}
           level={selectedLevel}
           isSubmitting={isSubmitting}
+          isPaused={isPaused}
+          onTogglePause={() => setIsPaused((prev) => !prev)}
           onSubmit={handleSubmitTest}
           onQuit={() => {
             if (confirm("Are you sure you want to quit this assessment? Your progress will not be saved.")) {
