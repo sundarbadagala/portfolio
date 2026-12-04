@@ -23,6 +23,8 @@ export default function LessonViewer({
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const completedTriggeredRef = useRef<string | null>(null);
 
+  const lessonId = lesson?.lesson_id;
+
   const sanitizedContent = useMemo(
     () => sanitizeHtml(lesson?.content || ""),
     [lesson?.content]
@@ -30,26 +32,24 @@ export default function LessonViewer({
 
   // Reset scroll to top when switching lessons
   useEffect(() => {
-    completedTriggeredRef.current =
-      lesson && status === "completed" ? lesson.lesson_id : null;
+    completedTriggeredRef.current = null;
 
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = 0;
     }
-  }, [lesson?.lesson_id]);
+  }, [lessonId]);
 
   // Keep ref synced if status becomes completed
   useEffect(() => {
-    if (lesson && status === "completed") {
-      completedTriggeredRef.current = lesson.lesson_id;
+    if (lessonId && status === "completed") {
+      completedTriggeredRef.current = lessonId;
     }
-  }, [lesson?.lesson_id, status]);
+  }, [lessonId, status]);
 
   // Scroll-to-end detection + short-lesson fallback (1.5s delay)
   useEffect(() => {
-    if (!lesson || loading || status === "completed") return;
+    if (!lessonId || loading || status === "completed") return;
 
-    const lessonId = lesson.lesson_id;
     const container = scrollContainerRef.current;
     const sentinel = bottomRef.current;
     if (!container || !sentinel) return;
@@ -91,7 +91,7 @@ export default function LessonViewer({
         clearTimeout(fallbackTimer);
       }
     };
-  }, [lesson?.lesson_id, loading, status, onMarkCompleted]);
+  }, [lessonId, loading, status, onMarkCompleted]);
 
   if (loading) {
     return (

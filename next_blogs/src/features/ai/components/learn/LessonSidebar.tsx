@@ -1,6 +1,5 @@
 "use client";
 
-import { CheckCircle2 } from "lucide-react";
 import type { ILearnLessonSummary } from "@/features/ai/types";
 
 interface LessonSidebarProps {

@@ -277,10 +277,6 @@ export default function OnlineExam({
   const totalQuestions = questions.length;
   const currentQuestion = questions[currentQuestionIndex];
   const answeredCount = Object.keys(userAnswers).length;
-  const markedCount = useMemo(
-    () => Object.values(markedIds).filter(Boolean).length,
-    [markedIds]
-  );
 
   // Reset hint and mark question visited when changing question
   useEffect(() => {

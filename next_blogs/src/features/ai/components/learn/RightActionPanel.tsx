@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { ILearnLessonDetail } from "@/features/ai/types";
 import AskAiChat from "./AskAiChat";
@@ -15,15 +15,18 @@ interface RightActionPanelProps {
 export default function RightActionPanel({ lesson }: RightActionPanelProps) {
   const [activeMode, setActiveMode] = useState<ActiveMode>(null);
   const [testTriggerCount, setTestTriggerCount] = useState(0);
+  const activeModeRef = useRef<ActiveMode>(activeMode);
+  activeModeRef.current = activeMode;
+  const lessonId = lesson?.lesson_id;
 
   useEffect(() => {
-    if (!lesson) {
+    if (!lessonId) {
       setActiveMode(null);
       setTestTriggerCount(0);
-    } else if (activeMode === "test") {
+    } else if (activeModeRef.current === "test") {
       setTestTriggerCount((c) => c + 1);
     }
-  }, [lesson?.lesson_id]);
+  }, [lessonId]);
 
   const isDisabled = !lesson;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Check, X, Loader2, RotateCcw, Award } from "lucide-react";
 import {
   generateLearnLessonTest,
@@ -31,7 +31,7 @@ export default function TestRunner({ lessonId, triggerCount }: TestRunnerProps) 
   const [wrongCount, setWrongCount] = useState(0);
   const [showResults, setShowResults] = useState(false);
 
-  const startNewTest = async () => {
+  const startNewTest = useCallback(async () => {
     setLoading(true);
     setError(null);
     setSessionId(null);
@@ -52,13 +52,13 @@ export default function TestRunner({ lessonId, triggerCount }: TestRunnerProps) 
     } finally {
       setLoading(false);
     }
-  };
+  }, [lessonId]);
 
   useEffect(() => {
     if (triggerCount > 0 && lessonId) {
       startNewTest();
     }
-  }, [lessonId, triggerCount]);
+  }, [lessonId, triggerCount, startNewTest]);
 
   const currentQuestion = questions[currentIndex];
 
