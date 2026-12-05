@@ -6,7 +6,7 @@ export const metadata: Metadata = constructMetadata({
   title: "Coding & Engineering Interview Q&A Hub",
   description:
     "Comprehensive interview questions, answers, coding solutions, and system architecture problems categorized by topic and difficulty level.",
-  canonical: "/q&a",
+  canonical: "/qa",
   keywords: [
     "Interview Questions",
     "Coding Interview Preparation",
@@ -22,7 +22,7 @@ export const metadata: Metadata = constructMetadata({
 export default function QnAPage() {
   const breadcrumbSchema = getBreadcrumbSchema([
     { name: "Home", path: "/blogs" },
-    { name: "Q&A Knowledge Hub", path: "/q&a" },
+    { name: "Q&A Knowledge Hub", path: "/qa" },
   ]);
 
   return (

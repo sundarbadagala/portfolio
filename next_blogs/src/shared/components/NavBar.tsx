@@ -47,7 +47,7 @@ export const NAV_ROUTES: NavItem[] = [
   },
   {
     name: "Q&A",
-    path: "/q&a",
+    path: "/qa",
     isPublic: true,
     icon: <FaPen size={20} />,
   },
